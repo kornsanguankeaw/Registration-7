@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Grand Tasting — ลงทะเบียน / Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a1f35;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --cream-dark: #ede6d6;
+    --text: #2c2c2c;
+    --muted: #888;
+    --error: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', 'Jost', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── Language toggle ── */
+  .lang-bar {
+    width: 100%;
+    background: rgba(26,31,53,0.95);
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 20px;
+    gap: 8px;
+  }
+  .lang-btn {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.4);
+    color: rgba(201,168,76,0.7);
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 2px;
+    font-family: 'Sarabun', sans-serif;
+    transition: all 0.2s;
+  }
+  .lang-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--navy);
+    font-weight: 500;
+  }
+
+  /* ── Header ── */
+  .header {
+    width: 100%;
+    background: var(--navy);
+    padding: 24px 32px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(201,168,76,0.04) 40px, rgba(201,168,76,0.04) 80px);
+  }
+  .header-eyebrow { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .header-title { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 26px; color: #fff; line-height: 1.2; }
+  .header-title em { font-style: italic; color: var(--gold-light); }
+  .gold-line { width: 48px; height: 1px; background: var(--gold); margin: 12px auto 0; }
+
+  /* ── Form wrapper ── */
+  .form-wrap { width: 100%; max-width: 560px; padding: 28px 24px 48px; }
+  .section-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 20px; font-family: 'Jost', sans-serif; }
+
+  /* ── Field ── */
+  .field { margin-bottom: 18px; position: relative; }
+  .field label { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); font-weight: 400; margin-bottom: 4px; }
+  .field label .req { color: var(--error); margin-left: 2px; }
+  .field input, .field select {
+    width: 100%; background: #fff; border: 1px solid #ddd; border-bottom: 2px solid var(--cream-dark);
+    padding: 13px 16px; font-family: 'Sarabun', 'Jost', sans-serif; font-size: 16px; font-weight: 300;
+    color: var(--text); outline: none; border-radius: 2px; transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none; appearance: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--gold); border-bottom-color: var(--gold); box-shadow: 0 2px 0 var(--gold); }
+  .field input::placeholder { color: #bbb; font-weight: 300; }
+  .field select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ── Error ── */
+  .field-error { font-size: 11px; color: var(--error); margin-top: 4px; letter-spacing: 0.5px; display: none; }
+  .field.has-error input, .field.has-error select { border-color: var(--error); border-bottom-color: var(--error); }
+  .field.has-error .field-error { display: block; }
+  .global-error { background: #fdf0ef; border-left: 3px solid var(--error); padding: 12px 16px; font-size: 13px; color: var(--error); margin-bottom: 20px; border-radius: 2px; display: none; }
+  .global-error.show { display: block; }
+
+  /* ── Required note ── */
+  .required-note { font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+  .required-note span { color: var(--error); }
+
+  /* ── Submit ── */
+  .submit-wrap { margin-top: 28px; }
+  .btn-submit { width: 100%; background: var(--navy); color: #fff; border: none; padding: 18px 32px; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-weight: 500; cursor: pointer; border-radius: 2px; position: relative; overflow: hidden; transition: background 0.2s; }
+  .btn-submit:active { background: #0f1220; }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-submit .btn-text { transition: opacity 0.2s; }
+  .btn-submit.loading .btn-text { opacity: 0; }
+  .spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+  .btn-submit.loading .spinner { opacity: 1; }
+  .spinner svg { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Success screen ── */
+  .success-screen {
+    display: none; width: 100%; min-height: 100vh; background: var(--navy);
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px 24px; position: fixed; inset: 0; z-index: 100;
+  }
+  .success-screen.show { display: flex; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+  .badge-wrap { position: relative; margin-bottom: 28px; }
+  .badge-ring { width: 150px; height: 150px; border: 1px solid rgba(201,168,76,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: pulse-ring 2s ease-in-out infinite; }
+  @keyframes pulse-ring { 0%,100% { border-color: rgba(201,168,76,0.3); } 50% { border-color: rgba(201,168,76,0.7); } }
+  .badge-inner { width: 122px; height: 122px; background: rgba(201,168,76,0.08); border: 1px solid var(--gold); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .badge-number { font-family: 'Cormorant Garamond', serif; font-size: 60px; font-weight: 300; color: var(--gold-light); line-height: 1; letter-spacing: -2px; }
+  .badge-label { font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: rgba(201,168,76,0.6); margin-top: 2px; font-family: 'Jost', sans-serif; }
+
+  .success-greeting { font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 300; font-style: italic; color: rgba(255,255,255,0.5); letter-spacing: 1px; margin-bottom: 6px; }
+  .success-name { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 300; color: #fff; margin-bottom: 4px; }
+  .success-company { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); font-weight: 300; margin-bottom: 24px; font-family: 'Jost', sans-serif; }
+  .gold-divider { width: 40px; height: 1px; background: var(--gold); margin: 0 auto 24px; }
+
+  /* ── Screenshot instruction ── */
+  .screenshot-box {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 4px;
+    padding: 16px 20px;
+    max-width: 300px;
+    margin-bottom: 24px;
+  }
+  .screenshot-icon { font-size: 28px; margin-bottom: 8px; }
+  .screenshot-th { font-family: 'Sarabun', sans-serif; font-size: 14px; font-weight: 400; color: rgba(255,255,255,0.9); line-height: 1.6; margin-bottom: 6px; }
+  .screenshot-en { font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.5); line-height: 1.6; letter-spacing: 0.5px; }
+
+  /* ── Buttons row ── */
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .btn-save { background: var(--gold); border: none; color: var(--navy); padding: 12px 24px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 2px; font-weight: 500; transition: opacity 0.2s; }
+  .btn-save:active { opacity: 0.8; }
+  .btn-next { background: transparent; border: 1px solid var(--gold); color: var(--gold); padding: 12px 24px; font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: background 0.2s, color 0.2s; }
+  .btn-next:active { background: var(--gold); color: var(--navy); }
+
+  .corner { position: absolute; width: 20px; height: 20px; }
+  .corner-tl { top: 24px; left: 24px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+  .corner-tr { top: 24px; right: 24px; border-top: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+  .corner-bl { bottom: 24px; left: 24px; border-bottom: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+  .corner-br { bottom: 24px; right: 24px; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+
+  /* ── Canvas for save image ── */
+  #saveCanvas { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Language Bar -->
+<div class="lang-bar">
+  <button class="lang-btn active" id="btnTH" onclick="setLang('th')">ภาษาไทย</button>
+  <button class="lang-btn" id="btnEN" onclick="setLang('en')">English</button>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-eyebrow">Bangkok · 3 June 2026</div>
+  <div class="header-title">Spanish Wines from<br><em>Castilla-La Mancha</em></div>
+  <div class="gold-line"></div>
+</div>
+
+<!-- Form -->
+<div class="form-wrap">
+  <div class="section-label" id="lbl-section">ลงทะเบียนเข้างาน / Guest Registration</div>
+  <p class="required-note"><span>*</span> <span id="lbl-required">กรุณากรอกข้อมูลให้ครบทุกช่อง / All fields are required</span></p>
+
+  <div class="global-error" id="globalError"></div>
+
+  <form id="regForm" novalidate>
+    <div class="row-2">
+      <div class="field" id="f-name">
+        <label id="lbl-name">ชื่อ / First Name <span class="req">*</span></label>
+        <input type="text" name="name" id="inp-name" autocomplete="given-name" inputmode="text">
+        <div class="field-error" id="err-name">กรุณากรอกชื่อ / Please enter your first name</div>
+      </div>
+      <div class="field" id="f-surname">
+        <label id="lbl-surname">นามสกุล / Surname <span class="req">*</span></label>
+        <input type="text" name="surname" id="inp-surname" autocomplete="family-name" inputmode="text">
+        <div class="field-error" id="err-surname">กรุณากรอกนามสกุล / Please enter your surname</div>
+      </div>
+    </div>
+
+    <div class="field" id="f-email">
+      <label id="lbl-email">อีเมล / Email Address <span class="req">*</span></label>
+      <input type="email" name="email" id="inp-email" autocomplete="email" inputmode="email" placeholder="name@company.com">
+      <div class="field-error" id="err-email">กรุณากรอกอีเมลที่ถูกต้อง / Please enter a valid email</div>
+    </div>
+
+    <div class="field" id="f-telephone">
+      <label id="lbl-telephone">เบอร์โทรศัพท์ / Telephone <span class="req">*</span></label>
+      <input type="tel" name="telephone" id="inp-telephone" autocomplete="tel" inputmode="tel" placeholder="+66 8x xxx xxxx">
+      <div class="field-error" id="err-telephone">กรุณากรอกเบอร์โทรศัพท์ / Please enter your telephone</div>
+    </div>
+
+    <div class="field" id="f-company">
+      <label id="lbl-company">บริษัท / Company Name <span class="req">*</span></label>
+      <input type="text" name="company" id="inp-company" autocomplete="organization" inputmode="text">
+      <div class="field-error" id="err-company">กรุณากรอกชื่อบริษัท / Please enter your company</div>
+    </div>
+
+    <div class="field" id="f-position">
+      <label id="lbl-position">ตำแหน่ง / Job Position <span class="req">*</span></label>
+      <select name="position" id="inp-position">
+        <option value="" id="opt-default">— เลือกตำแหน่ง / Select your role —</option>
+        <option>Owner / Director</option>
+        <option>General Manager</option>
+        <option>Food & Beverage Manager</option>
+        <option>Sommelier / Wine Buyer</option>
+        <option>Restaurant Manager</option>
+        <option>Importer / Distributor</option>
+        <option>Retailer</option>
+        <option>Journalist / Media</option>
+        <option>Other / อื่นๆ</option>
+      </select>
+      <div class="field-error" id="err-position">กรุณาเลือกตำแหน่ง / Please select your position</div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span class="btn-text" id="lbl-submit">ลงทะเบียน / Register Now</span>
+        <span class="spinner">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="8" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+            <path d="M10 2a8 8 0 0 1 8 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Success Screen -->
+<div class="success-screen" id="successScreen">
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="badge-wrap">
+    <div class="badge-ring">
+      <div class="badge-inner">
+        <div class="badge-number" id="guestNumber">—</div>
+        <div class="badge-label">Guest No.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="success-greeting" id="lbl-greeting">ยินดีต้อนรับสู่งาน,</div>
+  <div class="success-name" id="guestName"></div>
+  <div class="success-company" id="guestCompany"></div>
+  <div class="gold-divider"></div>
+
+  <div class="screenshot-box">
+    <div class="screenshot-icon">📸</div>
+    <div class="screenshot-th">กรุณาถ่ายภาพหน้าจอนี้<br>หรือบันทึกภาพ แล้วแสดงให้<br>เจ้าหน้าที่ที่ประตูเพื่อเข้างาน</div>
+    <div class="screenshot-en">Screenshot or save this page<br>and show it to staff at the entrance</div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-save" id="btnSaveImg" onclick="saveImage()">💾 บันทึกภาพ / Save Image</button>
+    <button class="btn-next" onclick="resetForm()" id="lbl-next">ผู้เข้าร่วมคนถัดไป / Next Guest →</button>
+  </div>
+</div>
+
+<canvas id="saveCanvas"></canvas>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPaEv6FWoB817jaao61u3sx83q526GnPk4iCCWwYaiJhfMNBT59sohPKA0Z-qxb8bU/exec";
+
+// ── Language ──
+let currentLang = 'th';
+const translations = {
+  th: {
+    'lbl-section': 'ลงทะเบียนเข้างาน',
+    'lbl-required': 'กรุณากรอกข้อมูลให้ครบทุกช่อง',
+    'lbl-name': 'ชื่อ',
+    'lbl-surname': 'นามสกุล',
+    'lbl-email': 'อีเมล',
+    'lbl-telephone': 'เบอร์โทรศัพท์',
+    'lbl-company': 'บริษัท / องค์กร',
+    'lbl-position': 'ตำแหน่ง',
+    'lbl-submit': 'ลงทะเบียน',
+    'lbl-greeting': 'ยินดีต้อนรับสู่งาน,',
+    'lbl-next': 'ผู้เข้าร่วมคนถัดไป →',
+    'opt-default': '— เลือกตำแหน่ง —',
+    'err-name': 'กรุณากรอกชื่อ',
+    'err-surname': 'กรุณากรอกนามสกุล',
+    'err-email': 'กรุณากรอกอีเมลที่ถูกต้อง',
+    'err-telephone': 'กรุณากรอกเบอร์โทรศัพท์',
+    'err-company': 'กรุณากรอกชื่อบริษัท',
+    'err-position': 'กรุณาเลือกตำแหน่ง',
+    'inp-name': 'เช่น สมชาย',
+    'inp-surname': 'เช่น ใจดี',
+    'inp-company': 'ชื่อบริษัทหรือองค์กร',
+    'globalError': 'ลงทะเบียนไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและลองใหม่',
+  },
+  en: {
+    'lbl-section': 'Guest Registration',
+    'lbl-required': 'All fields are required',
+    'lbl-name': 'First Name',
+    'lbl-surname': 'Surname',
+    'lbl-email': 'Email Address',
+    'lbl-telephone': 'Telephone',
+    'lbl-company': 'Company Name',
+    'lbl-position': 'Job Position',
+    'lbl-submit': 'Register Now',
+    'lbl-greeting': 'Welcome to the tasting,',
+    'lbl-next': 'Next Guest →',
+    'opt-default': '— Select your role —',
+    'err-name': 'Please enter your first name',
+    'err-surname': 'Please enter your surname',
+    'err-email': 'Please enter a valid email',
+    'err-telephone': 'Please enter your telephone',
+    'err-company': 'Please enter your company name',
+    'err-position': 'Please select your position',
+    'inp-name': 'e.g. Somchai',
+    'inp-surname': 'e.g. Jaidee',
+    'inp-company': 'Your organisation',
+    'globalError': 'Registration failed. Please check your connection and try again.',
+  }
+};
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btnTH').classList.toggle('active', lang === 'th');
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  const t = translations[lang];
+  Object.keys(t).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === 'INPUT') { el.placeholder = t[id]; }
+    else { el.textContent = t[id]; }
+  });
+  // Re-add req asterisk to labels
+  ['lbl-name','lbl-surname','lbl-email','lbl-telephone','lbl-company','lbl-position'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = t[id] + ' <span class="req">*</span>';
+  });
+}
+
+// ── Form ──
+const form = document.getElementById('regForm');
+const submitBtn = document.getElementById('submitBtn');
+const globalError = document.getElementById('globalError');
+const successScreen = document.getElementById('successScreen');
+
+const fields = {
+  name:      { el: document.getElementById('f-name'),      validate: v => v.trim().length >= 1 },
+  surname:   { el: document.getElementById('f-surname'),   validate: v => v.trim().length >= 1 },
+  email:     { el: document.getElementById('f-email'),     validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+  telephone: { el: document.getElementById('f-telephone'), validate: v => v.trim().length >= 6 },
+  company:   { el: document.getElementById('f-company'),   validate: v => v.trim().length >= 1 },
+  position:  { el: document.getElementById('f-position'),  validate: v => v !== '' },
+};
+
+Object.keys(fields).forEach(key => {
+  const input = fields[key].el.querySelector('input, select');
+  input.addEventListener('input', () => fields[key].el.classList.remove('has-error'));
+  input.addEventListener('change', () => fields[key].el.classList.remove('has-error'));
+});
+
+function validateAll() {
+  let valid = true;
+  Object.keys(fields).forEach(key => {
+    const input = fields[key].el.querySelector('input, select');
+    if (!fields[key].validate(input.value)) {
+      fields[key].el.classList.add('has-error');
+      valid = false;
+    }
+  });
+  return valid;
+}
+
+function getValue(key) {
+  return fields[key].el.querySelector('input, select').value.trim();
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  globalError.classList.remove('show');
+  if (!validateAll()) {
+    // Scroll to first error
+    const firstError = document.querySelector('.has-error');
+    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  submitBtn.disabled = true;
+  submitBtn.classList.add('loading');
+  const payload = {
+    name: getValue('name'), surname: getValue('surname'),
+    email: getValue('email'), telephone: getValue('telephone'),
+    company: getValue('company'), position: getValue('position'),
+  };
+  try {
+    const params = new URLSearchParams(payload);
+    const res = await fetch(SCRIPT_URL + '?' + params.toString(), { method: 'GET' });
+    if (!res.ok) throw new Error('Server error');
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Unknown error');
+    document.getElementById('guestNumber').textContent = data.guestNumber;
+    document.getElementById('guestName').textContent = payload.name + ' ' + payload.surname;
+    document.getElementById('guestCompany').textContent = payload.company;
+    setLang(currentLang); // update greeting language
+    successScreen.classList.add('show');
+  } catch (err) {
+    const t = translations[currentLang];
+    globalError.textContent = t.globalError;
+    globalError.classList.add('show');
+    window.scrollTo(0, 0);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('loading');
+  }
+});
+
+function resetForm() {
+  successScreen.classList.remove('show');
+  form.reset();
+  Object.keys(fields).forEach(k => fields[k].el.classList.remove('has-error'));
+  globalError.classList.remove('show');
+  window.scrollTo(0, 0);
+}
+
+// ── Save Image ──
+function saveImage() {
+  const num = document.getElementById('guestNumber').textContent;
+  const name = document.getElementById('guestName').textContent;
+  const company = document.getElementById('guestCompany').textContent;
+  const canvas = document.getElementById('saveCanvas');
+  const W = 600, H = 700;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#1a1f35';
+  ctx.fillRect(0, 0, W, H);
+
+  // Corner decorations
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = 1;
+  const c = 24, cs = 20;
+  ctx.beginPath(); ctx.moveTo(c+cs,c); ctx.lineTo(c,c); ctx.lineTo(c,c+cs); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W-c-cs,c); ctx.lineTo(W-c,c); ctx.lineTo(W-c,c+cs); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(c+cs,H-c); ctx.lineTo(c,H-c); ctx.lineTo(c,H-c-cs); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W-c-cs,H-c); ctx.lineTo(W-c,H-c); ctx.lineTo(W-c,H-c-cs); ctx.stroke();
+
+  // Gold ring
+  ctx.beginPath();
+  ctx.arc(W/2, 220, 90, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(201,168,76,0.5)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(W/2, 220, 72, 0, Math.PI*2);
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Number
+  ctx.font = 'bold 80px Georgia, serif';
+  ctx.fillStyle = '#e8c97a';
+  ctx.textAlign = 'center';
+  ctx.fillText(num, W/2, 250);
+
+  // GUEST NO. label
+  ctx.font = '300 11px Arial';
+  ctx.fillStyle = 'rgba(201,168,76,0.6)';
+  ctx.letterSpacing = '3px';
+  ctx.fillText('GUEST NO.', W/2, 272);
+
+  // Greeting
+  ctx.font = 'italic 16px Georgia, serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillText(currentLang === 'th' ? 'ยินดีต้อนรับสู่งาน,' : 'Welcome to the tasting,', W/2, 340);
+
+  // Name
+  ctx.font = '300 30px Georgia, serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(name, W/2, 380);
+
+  // Company
+  ctx.font = '300 13px Arial';
+  ctx.fillStyle = '#c9a84c';
+  ctx.fillText(company.toUpperCase(), W/2, 408);
+
+  // Gold divider
+  ctx.beginPath();
+  ctx.moveTo(W/2-20, 430); ctx.lineTo(W/2+20, 430);
+  ctx.strokeStyle = '#c9a84c'; ctx.lineWidth = 1; ctx.stroke();
+
+  // Instruction TH
+  ctx.font = '400 15px Arial';
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillText('กรุณาแสดงภาพนี้ให้เจ้าหน้าที่ที่ประตูเพื่อเข้างาน', W/2, 465);
+
+  // Instruction EN
+  ctx.font = '300 12px Arial';
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.fillText('Show this to staff at the entrance', W/2, 488);
+
+  // Event label
+  ctx.font = '300 11px Arial';
+  ctx.fillStyle = 'rgba(201,168,76,0.5)';
+  ctx.fillText('CASTILLA-LA MANCHA GRAND TASTING · BANGKOK 3 JUNE 2026', W/2, 540);
+
+  // Download
+  const link = document.createElement('a');
+  link.download = 'guest-' + num + '-' + name.replace(/\s/g,'-') + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+</script>
+</body>
+</html>
